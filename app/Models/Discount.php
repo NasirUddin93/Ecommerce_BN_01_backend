@@ -10,6 +10,7 @@ class Discount extends Model
     use HasFactory;
 
     protected $fillable = [
+        'title',
         'product_id',
         'category_id',
         'discount_type',

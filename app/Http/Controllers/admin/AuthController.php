@@ -40,6 +40,8 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'phone' => $user->phone,
+                'address' => $user->address,
                 'role' => $user->role,  // 'admin' or 'customer'
             ], 200);
         } else {
@@ -58,6 +60,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
+            'phone' => 'nullable|string|max:50',
             'password' => 'required|string|min:6',
         ]);
 
@@ -72,6 +75,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'password' => bcrypt($request->password),
             'role' => 'customer',
         ]);
@@ -84,6 +88,8 @@ class AuthController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'phone' => $user->phone,
+            'address' => $user->address,
             'role' => $user->role,
         ], 200);
     }

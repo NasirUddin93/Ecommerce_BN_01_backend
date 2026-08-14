@@ -53,7 +53,7 @@ class CategoryController extends Controller
         $validator = Validator::make($request->all(), [
             'name'        => 'required|string|max:255',
             'description' => 'nullable|string|max:500',
-            'status'      => 'required|integer|in:0,1',
+            'status'      => 'nullable|integer|in:0,1',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'parent_id'   => 'nullable|exists:categories,id',
         ]);
@@ -86,7 +86,7 @@ class CategoryController extends Controller
         $category->parent_id   = $request->input('parent_id') ?: null;
         $category->name        = $request->input('name');
         $category->description = $request->input('description');
-        $category->status      = $request->input('status');
+        $category->status      = $request->input('status', 1);
         $category->image       = $imagePath;
         $category->save();
 

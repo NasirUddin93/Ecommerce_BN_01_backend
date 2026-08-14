@@ -226,7 +226,7 @@ class CouponController extends Controller
             return response()->json(['status' => 400, 'message' => 'Please enter a coupon code.'], 400);
         }
 
-        $coupon = Coupon::where('code', $code)->first();
+        $coupon = Coupon::whereRaw('LOWER(code) = ?', [strtolower($code)])->first();
 
         if (!$coupon) {
             return response()->json(['status' => 404, 'message' => 'Invalid or non-existent promo coupon code.'], 404);

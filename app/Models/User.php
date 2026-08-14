@@ -21,6 +21,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
+        'address',
         'password',
         'role',
     ];
@@ -56,7 +58,6 @@ class User extends Authenticatable
         return (string) (10000000 + (abs(crc32('usr_' . $this->id . '_' . $this->email)) % 90000000));
     }
 
-    // Relationships
     public function orders()
     {
         return $this->hasMany(Order::class);
