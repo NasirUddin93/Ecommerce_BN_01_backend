@@ -14,7 +14,8 @@ class CheckoutController extends Controller
      */
     public function show(Request $request)
     {
-        $userId = $request->user() ? $request->user()->id : null;
+        $rawUserId = $request->user() ? $request->user()->id : ($request->input('user_id') ?? $request->query('user_id'));
+        $userId = is_numeric($rawUserId) ? (int)$rawUserId : null;
         $sessionId = $request->header('X-Session-ID') ?? $request->query('session_id');
 
         $checkout = null;
@@ -44,7 +45,8 @@ class CheckoutController extends Controller
      */
     public function store(Request $request)
     {
-        $userId = $request->user() ? $request->user()->id : null;
+        $rawUserId = $request->user() ? $request->user()->id : ($request->input('user_id') ?? $request->query('user_id'));
+        $userId = is_numeric($rawUserId) ? (int)$rawUserId : null;
         $sessionId = $request->header('X-Session-ID') ?? $request->input('session_id');
 
         if (!$userId && !$sessionId) {
@@ -91,7 +93,8 @@ class CheckoutController extends Controller
      */
     public function destroy(Request $request)
     {
-        $userId = $request->user() ? $request->user()->id : null;
+        $rawUserId = $request->user() ? $request->user()->id : ($request->input('user_id') ?? $request->query('user_id'));
+        $userId = is_numeric($rawUserId) ? (int)$rawUserId : null;
         $sessionId = $request->header('X-Session-ID') ?? $request->input('session_id') ?? $request->query('session_id');
 
         $deletedCount = 0;

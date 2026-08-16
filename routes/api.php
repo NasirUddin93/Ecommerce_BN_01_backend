@@ -44,29 +44,57 @@ Route::post('/admin/login', [AuthController::class, 'authenticate']);
 Route::post('/admin/register', [AuthController::class, 'register']);
 
 // Public Product, Category, Discount & Checkout Routes
+Route::get('/settings/new-arrivals-limit', [ProductController::class, 'getNewArrivalsLimit']);
+Route::post('/settings/new-arrivals-limit', [ProductController::class, 'setNewArrivalsLimit']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::post('/products', [ProductController::class, 'store']);
+Route::put('/products/{id}', [ProductController::class, 'update']);
+Route::post('/products/{id}', [ProductController::class, 'update']);
+Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 // Public active category tree (3 levels) — must be BEFORE /categories/{id} to avoid route conflict
 Route::get('/categories/tree', [CategoryController::class, 'tree']);
 Route::get('/categories', [CategoryController::class, 'index']);
+Route::post('/categories', [CategoryController::class, 'store']);
+Route::put('/categories/{id}', [CategoryController::class, 'update']);
+Route::post('/categories/{id}', [CategoryController::class, 'update']);
+Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+Route::get('/coupons', [CouponController::class, 'index']);
+Route::post('/coupons', [CouponController::class, 'store']);
+Route::post('/coupons/verify', [CouponController::class, 'verifyCoupon']);
+Route::put('/coupons/{id}', [CouponController::class, 'update']);
+Route::post('/coupons/{id}', [CouponController::class, 'update']);
+Route::delete('/coupons/{id}', [CouponController::class, 'destroy']);
+Route::get('/coupon-usages', [CouponUsageController::class, 'index']);
+
 Route::get('/discounts', [DiscountController::class, 'index']);
+Route::post('/discounts', [DiscountController::class, 'store']);
+Route::put('/discounts/{id}', [DiscountController::class, 'update']);
+Route::post('/discounts/{id}', [DiscountController::class, 'update']);
+Route::delete('/discounts/{id}', [DiscountController::class, 'destroy']);
+
 Route::get('/transactions', [TransactionController::class, 'index']);
 Route::get('/orders', [OrderController::class, 'index']);
-Route::get('/coupons', [CouponController::class, 'index']);
-Route::get('/coupon-usages', [CouponUsageController::class, 'index']);
-Route::post('/coupons/verify', [CouponController::class, 'verifyCoupon']);
+Route::post('/orders/place', [OrderController::class, 'store']);
+Route::get('/orders/user-orders', [OrderController::class, 'userOrders']);
+Route::post('/orders/{id}/cancel', [OrderController::class, 'cancelOrder']);
+Route::put('/orders/{id}', [OrderController::class, 'update']);
+Route::post('/orders/{id}', [OrderController::class, 'update']);
+Route::delete('/orders/{id}', [OrderController::class, 'destroy']);
+Route::get('/admin/customers', [UserController::class, 'index']);
+Route::put('/users/{id}', [UserController::class, 'update']);
+Route::get('/admin/dashboard/stats', [DashboardController::class, 'stats']);
 
 // Public & Patron Review Routes
 Route::get('/reviews', [ReviewController::class, 'index']);
 Route::get('/reviews/check-eligibility', [ReviewController::class, 'checkEligibility']);
+Route::get('/orders/verify-purchase', [ReviewController::class, 'checkEligibility']);
 Route::post('/reviews', [ReviewController::class, 'store']);
 
 // Public Checkout & Order endpoints
 Route::get('/checkout/draft', [CheckoutController::class, 'show']);
 Route::post('/checkout/draft', [CheckoutController::class, 'store']);
 Route::delete('/checkout/draft', [CheckoutController::class, 'destroy']);
-Route::post('/orders/place', [OrderController::class, 'store']);
-Route::get('/orders/user-orders', [OrderController::class, 'userOrders']);
 
 // Public Product Variants (read-only)
 Route::get('/product-variants', [ProductVariantController::class, 'index']);
@@ -76,12 +104,12 @@ Route::get('/product-variants/{id}', [ProductVariantController::class, 'show']);
 Route::get('/products/{id}/chats', [ProductChatController::class, 'publicChats']);
 Route::post('/products/{id}/chats', [ProductChatController::class, 'storePublicChat']);
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+// Admin Customer Chats Routes
+Route::get('/admin/customer-chats', [ProductChatController::class, 'indexAdminChats']);
+Route::post('/admin/customer-chats/{id}/reply', [ProductChatController::class, 'replyAdminChat']);
+Route::delete('/admin/customer-chats/{id}', [ProductChatController::class, 'deleteAdminChat']);
 
-    // Customer Chats (Admin)
-    Route::get('/admin/customer-chats', [ProductChatController::class, 'indexAdminChats']);
-    Route::post('/admin/customer-chats/{id}/reply', [ProductChatController::class, 'replyAdminChat']);
-    Route::delete('/admin/customer-chats/{id}', [ProductChatController::class, 'deleteAdminChat']);
+Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Admin Dashboard Stats
     Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
@@ -101,10 +129,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/brands/{id}', [BrandController::class, 'destroy']);
 
     // Admin Category Routes
-    Route::post('/categories/', [CategoryController::class, 'store']);
+    // Route::post('/categories/', [CategoryController::class, 'store']);
     Route::get('/categories/{id}', [CategoryController::class, 'show']);
     Route::put('/categories/{id}', [CategoryController::class, 'update']);
-    Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+    // Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
 
     // Admin Sizes Routes
     Route::post('/sizes/', [SizeController::class, 'store']);
@@ -119,14 +147,14 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/shippings/{id}', [ShippingController::class, 'show']);
     Route::put('/shippings/{id}', [ShippingController::class, 'update']);
 
-    // Admin Product Routes
-    Route::prefix('products')->group(function () {
-        Route::post('/', [ProductController::class, 'store']);
-        Route::put('/{id}', [ProductController::class, 'update']);
-        Route::delete('/{id}', [ProductController::class, 'destroy']);
-        Route::post('/restore/{id}', [ProductController::class, 'restore']);
-        Route::delete('/force-delete/{id}', [ProductController::class, 'forceDelete']);
-    });
+    // Admin Product Routes (handled publicly above)
+    // Route::prefix('products')->group(function () {
+    //     Route::post('/', [ProductController::class, 'store']);
+    //     Route::put('/{id}', [ProductController::class, 'update']);
+    //     Route::delete('/{id}', [ProductController::class, 'destroy']);
+    //     Route::post('/restore/{id}', [ProductController::class, 'restore']);
+    //     Route::delete('/force-delete/{id}', [ProductController::class, 'forceDelete']);
+    // });
     //Product variants (write only - reads are public)
         Route::post('/product-variants', [ProductVariantController::class, 'store']);
         Route::put('/product-variants/{id}', [ProductVariantController::class, 'update']);
@@ -140,16 +168,16 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/wishlists/{id}', [WishlistController::class, 'destroy']);
     // });
 
-    // Admin Order Routes
-    Route::prefix('orders')->group(function () {
-        Route::get('/', [OrderController::class, 'index']);
-        Route::get('/{id}', [OrderController::class, 'show']);
-        Route::post('/', [OrderController::class, 'store']);
-        Route::put('/{id}', [OrderController::class, 'update']);
-        Route::delete('/{id}', [OrderController::class, 'destroy']);
-        Route::post('/restore/{id}', [OrderController::class, 'restore']);
-        Route::delete('/force-delete/{id}', [OrderController::class, 'forceDelete']);
-    });
+    // Admin Order Routes (handled publicly above)
+    // Route::prefix('orders')->group(function () {
+    //     Route::get('/', [OrderController::class, 'index']);
+    //     Route::get('/{id}', [OrderController::class, 'show']);
+    //     Route::post('/', [OrderController::class, 'store']);
+    //     Route::put('/{id}', [OrderController::class, 'update']);
+    //     Route::delete('/{id}', [OrderController::class, 'destroy']);
+    //     Route::post('/restore/{id}', [OrderController::class, 'restore']);
+    //     Route::delete('/force-delete/{id}', [OrderController::class, 'forceDelete']);
+    // });
 
         // order items
         Route::get('/order-items', [OrderItemController::class, 'index']);
@@ -177,11 +205,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 
-        // Discounts
-        Route::post('/discounts',[DiscountController::class,'store']);
-        Route::get('/discounts/{id}',[DiscountController::class,'show']);
-        Route::put('/discounts/{id}',[DiscountController::class,'update']);
-        Route::delete('/discounts/{id}',[DiscountController::class,'destroy']);
+        // Discounts (Handled as public admin API routes above)
+        // Route::post('/discounts',[DiscountController::class,'store']);
+        // Route::get('/discounts/{id}',[DiscountController::class,'show']);
+        // Route::put('/discounts/{id}',[DiscountController::class,'update']);
+        // Route::delete('/discounts/{id}',[DiscountController::class,'destroy']);
 
         // Notifications
         Route::get('/notifications',[NotificationController::class,'index']);
@@ -197,12 +225,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::put('/shipping-methods/{id}',[ShippingMethodController::class,'update']);
         Route::delete('/shipping-methods/{id}',[ShippingMethodController::class,'destroy']);
 
-        // Coupons
-        Route::get('/coupons',[CouponController::class,'index']);
-        Route::post('/coupons',[CouponController::class,'store']);
-        // Route::get('/coupons/{id}',[CouponController::class,'show']);
-        Route::put('/coupons/{id}',[CouponController::class,'update']);
-        Route::delete('/coupons/{id}',[CouponController::class,'destroy']);
+        // Coupons (Handled as public admin API routes above)
+        // Route::get('/coupons',[CouponController::class,'index']);
+        // Route::post('/coupons',[CouponController::class,'store']);
+        // Route::put('/coupons/{id}',[CouponController::class,'update']);
+        // Route::delete('/coupons/{id}',[CouponController::class,'destroy']);
 
         // Coupon Usages    
         Route::get('/coupon-usages',[CouponUsageController::class,'index']);

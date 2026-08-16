@@ -31,4 +31,10 @@ class Category extends Model
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
+
+    // Discounts associated with this category
+    public function discounts()
+    {
+        return $this->hasMany(Discount::class);
+    }
 }

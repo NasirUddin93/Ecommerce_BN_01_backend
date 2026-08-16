@@ -15,7 +15,7 @@ class OrderController extends Controller
      */
     public function index()
     {
-        $orders = Order::with(['user', 'items.product', 'items.variant', 'shipping.shippingMethod', 'payment', 'transactions'])->latest()->get();
+        $orders = Order::with(['user', 'items.product.images', 'items.variant', 'shipping.shippingMethod', 'payment', 'transactions'])->latest()->get();
 
         return response()->json([
             'success' => true,
@@ -31,10 +31,12 @@ class OrderController extends Controller
     {
         $userId = $request->user() ? $request->user()->id : $request->input('user_id');
 
-        // Fallback user if non-logged in patron completes checkout
         if (!$userId) {
-            $user = User::where('role', 'customer')->first() ?? User::first();
-            $userId = $user ? $user->id : 1;
+            return response()->json([
+                'success' => false,
+                'status' => 401,
+                'message' => 'Guest checkout is disabled. User authentication is required to place orders.'
+            ], 401);
         }
 
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $userId) {
@@ -59,17 +61,46 @@ class OrderController extends Controller
                 }
             }
 
-            // 2. Create Order
+            // 2. Update customer details on User model if available
+            $fullName = $request->input('full_name');
+            $phone = $request->input('phone');
+            $address = $request->input('address');
+
+            $userModel = User::find($userId);
+            if ($userModel) {
+                $userUpdates = [];
+                if ($fullName && empty($userModel->name)) $userUpdates['name'] = $fullName;
+                if ($phone && empty($userModel->phone)) $userUpdates['phone'] = $phone;
+                if ($address && empty($userModel->address)) $userUpdates['address'] = $address;
+                if (!empty($userUpdates)) $userModel->update($userUpdates);
+            }
+
+            $totalAmount = $request->input('total_amount', 0);
+            $finalAmount = $request->input('final_amount') ?: $totalAmount;
+
+            // 3. Create Order
             $order = Order::create([
                 'user_id' => $userId,
-                'total_amount' => $request->input('total_amount', 0),
+                'total_amount' => $totalAmount,
                 'discount_amount' => $request->input('discount_amount', 0),
                 'shipping_fee' => $request->input('shipping_fee', 0),
-                'final_amount' => $request->input('final_amount', 0),
+                'final_amount' => $finalAmount,
                 'status' => 'pending',
             ]);
 
-            // 3. Attach Order items & decrement product stock
+            // 4. Create OrderShipping entry
+            if ($address || $fullName) {
+                $shippingMethod = \App\Models\ShippingMethod::first();
+                $shippingMethodId = $shippingMethod ? $shippingMethod->id : 1;
+
+                \App\Models\OrderShipping::create([
+                    'order_id' => $order->id,
+                    'shipping_method_id' => $shippingMethodId,
+                    'address' => $address ?: ($userModel ? $userModel->address : 'Dhaka, Bangladesh'),
+                ]);
+            }
+
+            // 5. Attach Order items & decrement product stock
             foreach ($items as $item) {
                 $productId = isset($item['product_id']) ? $item['product_id'] : (isset($item['product']) ? $item['product']['id'] : null);
                 $qty = $item['quantity'] ?? 1;
@@ -128,6 +159,14 @@ class OrderController extends Controller
             'processed_at' => now(),
         ]);
 
+        \App\Models\Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => $mappedMethod,
+            'transaction_id' => $trxRef,
+            'amount' => $order->final_amount ?: $order->total_amount,
+            'status' => 'success',
+        ]);
+
         // Automatically record CouponUsage entry if coupon code was redeemed
         $couponCodeInput = $request->input('coupon_code');
         if ($couponCodeInput) {
@@ -177,6 +216,69 @@ class OrderController extends Controller
             'success' => true,
             'data' => $orders
         ]);
+    }
+
+    /**
+     * 🚫 Cancel a pending order (Customer / User action)
+     */
+    public function cancelOrder(Request $request, $id)
+    {
+        $user = $request->user() ?? auth('sanctum')->user();
+        $userId = $user ? $user->id : $request->input('user_id');
+
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($id, $userId) {
+            $query = Order::with('items.product')->where(function($q) use ($id) {
+                $q->where('id', $id)->orWhere('order_code', ltrim($id, '#'));
+            });
+
+            if ($userId) {
+                $query->where('user_id', $userId);
+            }
+
+            $order = $query->lockForUpdate()->first();
+
+            if (!$order) {
+                return response()->json([
+                    'success' => false,
+                    'status' => 404,
+                    'message' => 'Order not found or access denied',
+                ], 404);
+            }
+
+            if (strtolower($order->status) !== 'pending') {
+                return response()->json([
+                    'success' => false,
+                    'status' => 422,
+                    'message' => 'Only pending orders can be cancelled. Current status: ' . ucfirst($order->status),
+                ], 422);
+            }
+
+            // Restore product stock quantity
+            foreach ($order->items as $item) {
+                if ($item->product_id) {
+                    \App\Models\Product::where('id', $item->product_id)->increment('stock_quantity', $item->quantity);
+                }
+            }
+
+            $order->update(['status' => 'cancelled']);
+            try {
+                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
+            } catch (\Throwable $e) {
+                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'failed']);
+            }
+            try {
+                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+            } catch (\Throwable $e) {
+                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'failed']);
+            }
+
+            return response()->json([
+                'success' => true,
+                'status' => 200,
+                'message' => 'Order cancelled successfully',
+                'data' => $order
+            ], 200);
+        });
     }
 
     /**
@@ -250,6 +352,16 @@ class OrderController extends Controller
                         \App\Models\Product::where('id', $item->product_id)->increment('stock_quantity', $item->quantity);
                     }
                 }
+                try {
+                    \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
+                } catch (\Throwable $e) {
+                    \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'failed']);
+                }
+                try {
+                    \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+                } catch (\Throwable $e) {
+                    \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'failed']);
+                }
             }
 
             // Scenario B: Admin REACTIVATES previously cancelled order -> Deduct product stock
@@ -274,6 +386,8 @@ class OrderController extends Controller
                         \App\Models\Product::where('id', $item->product_id)->decrement('stock_quantity', $item->quantity);
                     }
                 }
+                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'success']);
+                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'success']);
             }
 
             $order->update($validatedData);

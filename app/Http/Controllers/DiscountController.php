@@ -21,13 +21,37 @@ class DiscountController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
             'product_id' => 'nullable|exists:products,id',
             'category_id' => 'nullable|exists:categories,id',
-            'discount_type' => 'required|in:percentage,fixed',
-            'discount_value' => 'required|numeric|min:0',
-            'valid_from' => 'required|date',
-            'valid_to' => 'required|date|after_or_equal:valid_from',
+            'discount_type' => 'nullable|in:percentage,fixed',
+            'discount_value' => 'nullable|numeric|min:0',
+            'discount_percentage' => 'nullable|numeric|min:0',
+            'valid_from' => 'nullable|date',
+            'valid_to' => 'nullable|date',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
         ]);
+
+        if (empty($validated['title'])) {
+            $validated['title'] = 'Promotional Discount Offer';
+        }
+
+        if (empty($validated['discount_value']) && !empty($validated['discount_percentage'])) {
+            $validated['discount_value'] = $validated['discount_percentage'];
+        }
+
+        if (empty($validated['discount_type'])) {
+            $validated['discount_type'] = 'percentage';
+        }
+
+        if (empty($validated['valid_from']) && !empty($validated['start_date'])) {
+            $validated['valid_from'] = $validated['start_date'];
+        }
+
+        if (empty($validated['valid_to']) && !empty($validated['end_date'])) {
+            $validated['valid_to'] = $validated['end_date'];
+        }
 
         $discount = Discount::create($validated);
 
@@ -54,18 +78,34 @@ class DiscountController extends Controller
         $discount = Discount::findOrFail($id);
 
         $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
             'product_id' => 'nullable|exists:products,id',
             'category_id' => 'nullable|exists:categories,id',
-            'discount_type' => 'in:percentage,fixed',
-            'discount_value' => 'numeric|min:0',
-            'valid_from' => 'date',
-            'valid_to' => 'date|after_or_equal:valid_from',
+            'discount_type' => 'nullable|in:percentage,fixed',
+            'discount_value' => 'nullable|numeric|min:0',
+            'discount_percentage' => 'nullable|numeric|min:0',
+            'valid_from' => 'nullable|date',
+            'valid_to' => 'nullable|date',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
         ]);
+
+        if (empty($validated['discount_value']) && !empty($validated['discount_percentage'])) {
+            $validated['discount_value'] = $validated['discount_percentage'];
+        }
+
+        if (empty($validated['valid_from']) && !empty($validated['start_date'])) {
+            $validated['valid_from'] = $validated['start_date'];
+        }
+
+        if (empty($validated['valid_to']) && !empty($validated['end_date'])) {
+            $validated['valid_to'] = $validated['end_date'];
+        }
 
         $discount->update($validated);
 
         return response()->json([
-            'data' => $discount,
+            'data' => $discount->load(['product', 'category']),
             'status' => 200,
             'message' => 'Discount successfully updated',
         ], 200);

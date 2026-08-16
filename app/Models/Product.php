@@ -25,6 +25,7 @@ class Product extends Model
         'seasonal_start_date',
         'seasonal_end_date',
         'status',
+        'is_featured',
     ];
 
     // Relationships
@@ -55,6 +56,11 @@ class Product extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function discounts()
+    {
+        return $this->hasMany(Discount::class);
     }
 
     public function chats()

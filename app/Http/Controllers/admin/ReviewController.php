@@ -60,8 +60,10 @@ class ReviewController extends Controller
 
         return response()->json([
             'can_review' => $hasDeliveredOrder,
+            'eligible' => $hasDeliveredOrder,
             'has_delivered_order' => $hasDeliveredOrder,
             'existing_review' => $existingReview,
+            'has_existing_review' => !!$existingReview,
             'reason' => $hasDeliveredOrder ? 'Eligible to review' : 'Product has not been delivered to this customer.',
         ], 200);
     }
@@ -79,8 +81,11 @@ class ReviewController extends Controller
         }
 
         if (!$userId) {
-            $user = User::where('role', 'customer')->first() ?? User::first();
-            $userId = $user ? $user->id : 1;
+            return response()->json([
+                'status' => 401,
+                'message' => 'Please sign in to write a product review.',
+                'can_review' => false,
+            ], 401);
         }
 
         $validated = $request->validate([

@@ -22,7 +22,14 @@ class DashboardController extends Controller
         $totalProducts = Product::count();
         $totalOrders   = Order::count();
         $totalUsers    = User::count();
-        $totalRevenue  = Payment::where('status', 'success')->sum('amount');
+
+        // Calculate total revenue from successful payments or active non-cancelled orders
+        $paymentRevenue = Payment::where('status', 'success')->sum('amount');
+        $orderRevenue   = Order::whereRaw('LOWER(status) != ?', ['cancelled'])
+            ->select(DB::raw("SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END) as rev"))
+            ->value('rev');
+
+        $totalRevenue = floatval($paymentRevenue) > 0 ? floatval($paymentRevenue) : floatval($orderRevenue ?? 0);
 
         // Order status breakdown
         $ordersByStatus = Order::select('status', DB::raw('count(*) as count'))
@@ -47,6 +54,19 @@ class DashboardController extends Controller
             ->groupBy('label')
             ->orderBy('min_date')
             ->get()->keyBy('label');
+
+        if ($weeklyRev->isEmpty()) {
+            $weeklyRev = Order::whereRaw('LOWER(status) != ?', ['cancelled'])
+                ->where('created_at', '>=', now()->subWeeks(12))
+                ->select(
+                    DB::raw("DATE_FORMAT(created_at, 'W%v %Y') as label"),
+                    DB::raw("MIN(created_at) as min_date"),
+                    DB::raw("SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END) as revenue")
+                )
+                ->groupBy('label')
+                ->orderBy('min_date')
+                ->get()->keyBy('label');
+        }
 
         $weeklyOrd = Order::where('created_at', '>=', now()->subWeeks(12))
             ->select(
@@ -80,6 +100,19 @@ class DashboardController extends Controller
             ->orderBy('sort_key')
             ->get()->keyBy('label');
 
+        if ($monthlyRev->isEmpty()) {
+            $monthlyRev = Order::whereRaw('LOWER(status) != ?', ['cancelled'])
+                ->where('created_at', '>=', now()->subMonths(12))
+                ->select(
+                    DB::raw("DATE_FORMAT(created_at, '%b %Y') as label"),
+                    DB::raw("DATE_FORMAT(created_at, '%Y-%m') as sort_key"),
+                    DB::raw("SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END) as revenue")
+                )
+                ->groupBy('label', 'sort_key')
+                ->orderBy('sort_key')
+                ->get()->keyBy('label');
+        }
+
         $monthlyOrd = Order::where('created_at', '>=', now()->subMonths(12))
             ->select(
                 DB::raw("DATE_FORMAT(created_at, '%b %Y') as label"),
@@ -110,6 +143,18 @@ class DashboardController extends Controller
             ->groupBy('label')
             ->orderBy('label')
             ->get()->keyBy('label');
+
+        if ($yearlyRev->isEmpty()) {
+            $yearlyRev = Order::whereRaw('LOWER(status) != ?', ['cancelled'])
+                ->where('created_at', '>=', now()->subYears(5))
+                ->select(
+                    DB::raw("DATE_FORMAT(created_at, '%Y') as label"),
+                    DB::raw("SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total_amount END) as revenue")
+                )
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get()->keyBy('label');
+        }
 
         $yearlyOrd = Order::where('created_at', '>=', now()->subYears(5))
             ->select(
