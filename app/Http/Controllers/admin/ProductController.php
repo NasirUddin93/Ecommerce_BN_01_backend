@@ -244,7 +244,6 @@ class ProductController extends Controller
         $product->available_stock = (int) $product->stock_quantity;
         $product->warehouse_stock = (int) ($product->available_stock + $product->reserved_stock);
         unset($product->orderItems);
-
         $today = date('Y-m-d');
         $activeDisc = collect($product->discounts)->first(function ($d) use ($today) {
             $validFrom = $d->valid_from ? date('Y-m-d', strtotime($d->valid_from)) : null;
