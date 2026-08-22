@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -19,8 +20,8 @@ class UserController extends Controller
             $query->where('role', '!=', 'admin');
         }
 
-        $users = $query->get()->map(function ($user) {
-            $ordersQuery = \App\Models\Order::where('user_id', $user->id);
+        $users = $query->get()->map(function (User $user) {
+            $ordersQuery = Order::where('user_id', $user->id);
 
             $ordersCount = $ordersQuery->count();
             $totalSpent = $ordersQuery->sum('total_amount');
