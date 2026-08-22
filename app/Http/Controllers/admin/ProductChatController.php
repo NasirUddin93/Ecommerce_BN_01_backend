@@ -41,35 +41,59 @@ class ProductChatController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'question' => 'required|string|min:3|max:1000',
-            'user_id' => 'required|exists:users,id',
-            'customer_name' => 'nullable|string|max:255',
+            'question'       => 'required|string|min:3|max:1000',
+            'customer_name'  => 'nullable|string|max:255',
             'customer_email' => 'nullable|email|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'status' => 422,
-                'errors' => $validator->errors(),
-                'message' => 'You must be signed in to your account to submit questions.'
+                'status'  => 422,
+                'errors'  => $validator->errors(),
+                'message' => $validator->errors()->first() ?? 'Invalid question data provided.'
             ], 422);
         }
 
+        // Dynamically resolve authenticated or provided user ID
+        $userId = $request->user('sanctum')?->id;
+        if (!$userId && $request->has('user_id') && is_numeric($request->user_id)) {
+            $user = \App\Models\User::find($request->user_id);
+            if ($user) $userId = $user->id;
+        }
+        if (!$userId && $request->has('customer_email')) {
+            $user = \App\Models\User::where('email', $request->customer_email)->first();
+            if ($user) $userId = $user->id;
+        }
+        if (!$userId) {
+            $userId = \App\Models\User::first()?->id ?? null;
+        }
+
+        $customerName = $request->customer_name;
+        $customerEmail = $request->customer_email;
+
+        if ($userId && (!$customerName || !$customerEmail)) {
+            $user = \App\Models\User::find($userId);
+            if ($user) {
+                if (!$customerName) $customerName = $user->name;
+                if (!$customerEmail) $customerEmail = $user->email;
+            }
+        }
+
         $chat = ProductChat::create([
-            'product_id' => $productId,
-            'user_id' => $request->user_id,
-            'customer_name' => $request->customer_name,
-            'customer_email' => $request->customer_email,
-            'question' => trim($request->question),
-            'status' => 'pending',
+            'product_id'     => $productId,
+            'user_id'        => $userId,
+            'customer_name'  => $customerName ?? 'Customer User',
+            'customer_email' => $customerEmail ?? 'customer@gmail.com',
+            'question'       => trim($request->question),
+            'status'         => 'pending',
         ]);
 
         $chat->load(['user:id,name,email']);
 
         return response()->json([
-            'status' => 201,
+            'status'  => 201,
             'message' => 'Your question has been submitted successfully! An atelier representative will reply shortly.',
-            'data' => $chat
+            'data'    => $chat
         ], 201);
     }
 

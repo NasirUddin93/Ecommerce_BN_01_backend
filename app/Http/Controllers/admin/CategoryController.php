@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
@@ -54,12 +55,16 @@ class CategoryController extends Controller
             'name'        => 'required|string|max:255',
             'description' => 'nullable|string|max:500',
             'status'      => 'nullable|integer|in:0,1',
-            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp,svg,gif|max:10240',
             'parent_id'   => 'nullable|exists:categories,id',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => 400, 'errors' => $validator->errors()], 400);
+            return response()->json([
+                'status'  => 400,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors()
+            ], 400);
         }
 
         // Depth guard — prevent Level-4
@@ -123,12 +128,16 @@ class CategoryController extends Controller
             'name'        => 'sometimes|required|string|max:255',
             'description' => 'nullable|string|max:500',
             'status'      => 'sometimes|integer|in:0,1',
-            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp,svg,gif|max:10240',
             'parent_id'   => 'nullable|exists:categories,id',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => 400, 'errors' => $validator->errors()]);
+            return response()->json([
+                'status'  => 400,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors()
+            ], 400);
         }
 
         // Depth guard on update
@@ -178,23 +187,44 @@ class CategoryController extends Controller
     }
 
     /**
-     * Delete category — cascade is handled by DB.
-     * Returns child counts in response for UI warning.
+     * Delete category — Strict Safety Lock: blocks deletion if category contains products or subcategories.
      */
     public function destroy($id)
     {
-        $category = Category::withCount(['children as sub_count', 'childrenWithGrandchildren as child_count'])
+        $category = Category::withCount(['products', 'children as sub_count', 'childrenWithGrandchildren as child_count'])
             ->find($id);
 
         if (!$category) {
             return response()->json(['status' => 404, 'message' => 'Category not found'], 404);
         }
 
+        $productsCount = Product::where('category_id', $category->id)->count();
+        if ($productsCount > 0) {
+            return response()->json([
+                'status'         => 400,
+                'message'        => "Cannot delete category '{$category->name}' because it contains {$productsCount} active product(s). Please reassign or edit the products to another category first.",
+                'products_count' => $productsCount,
+            ], 400);
+        }
+
+        if ($category->children()->count() > 0) {
+            return response()->json([
+                'status'  => 400,
+                'message' => "Cannot delete category '{$category->name}' because it contains subcategories. Please reassign or remove its child categories first.",
+            ], 400);
+        }
+
+        // Delete uploaded image from disk if local
+        if ($category->image && str_starts_with($category->image, '/storage/')) {
+            $oldPath = str_replace('/storage/', '', $category->image);
+            Storage::disk('public')->delete($oldPath);
+        }
+
         $category->delete();
 
         return response()->json([
             'status'  => 200,
-            'message' => 'Category deleted successfully',
+            'message' => "Category '{$category->name}' deleted successfully.",
         ], 200);
     }
 }

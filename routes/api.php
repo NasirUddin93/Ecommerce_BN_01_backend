@@ -88,6 +88,7 @@ Route::get('/admin/dashboard/stats', [DashboardController::class, 'stats']);
 // Public & Patron Review Routes
 Route::get('/reviews', [ReviewController::class, 'index']);
 Route::get('/reviews/check-eligibility', [ReviewController::class, 'checkEligibility']);
+Route::get('/orders/verify-purchase', [ReviewController::class, 'checkEligibility']);
 Route::post('/reviews', [ReviewController::class, 'store']);
 
 // Public Checkout & Order endpoints

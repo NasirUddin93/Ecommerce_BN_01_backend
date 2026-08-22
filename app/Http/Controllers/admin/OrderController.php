@@ -261,8 +261,16 @@ class OrderController extends Controller
             }
 
             $order->update(['status' => 'cancelled']);
-            \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
-            \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+            try {
+                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
+            } catch (\Throwable $e) {
+                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'failed']);
+            }
+            try {
+                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+            } catch (\Throwable $e) {
+                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'failed']);
+            }
 
             return response()->json([
                 'success' => true,
@@ -344,8 +352,16 @@ class OrderController extends Controller
                         \App\Models\Product::where('id', $item->product_id)->increment('stock_quantity', $item->quantity);
                     }
                 }
-                \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
-                \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+                try {
+                    \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'cancelled']);
+                } catch (\Throwable $e) {
+                    \App\Models\Payment::where('order_id', $order->id)->update(['status' => 'failed']);
+                }
+                try {
+                    \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'cancelled']);
+                } catch (\Throwable $e) {
+                    \App\Models\Transaction::where('order_id', $order->id)->update(['status' => 'failed']);
+                }
             }
 
             // Scenario B: Admin REACTIVATES previously cancelled order -> Deduct product stock

@@ -60,6 +60,7 @@ class ReviewController extends Controller
 
         return response()->json([
             'can_review' => $hasDeliveredOrder,
+            'eligible' => $hasDeliveredOrder,
             'has_delivered_order' => $hasDeliveredOrder,
             'existing_review' => $existingReview,
             'has_existing_review' => !!$existingReview,

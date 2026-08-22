@@ -26,11 +26,7 @@ class ProductController extends Controller
             'discounts',
             'reviews.user',
             'wishlists.user',
-            'orderItems' => function ($q) {
-                $q->whereHas('order', function ($oq) {
-                    $oq->where('status', 'delivered');
-                });
-            }
+            'orderItems.order'
         ]);
 
         // Handle status filter: 'all' returns all items, specific values filter by status
@@ -55,7 +51,23 @@ class ProductController extends Controller
 
         // Append calculated delivered sales_count attribute & active discount calculation
         $products->transform(function ($p) use ($storewideDiscount, $today) {
-            $p->sales_count = $p->orderItems->sum('quantity');
+            $validItems = $p->orderItems ? $p->orderItems->filter(function ($item) {
+                return $item->order && $item->order->status !== 'cancelled';
+            }) : collect();
+
+            $deliveredItems = $validItems->filter(function ($item) {
+                return strtolower($item->order->status) === 'delivered';
+            });
+
+            $reservedItems = $validItems->filter(function ($item) {
+                return in_array(strtolower($item->order->status), ['pending', 'processing']);
+            });
+
+            $p->sales_count = (int) $deliveredItems->sum('quantity');
+            $p->sold_count = $p->sales_count;
+            $p->reserved_stock = (int) $reservedItems->sum('quantity');
+            $p->available_stock = (int) $p->stock_quantity;
+            $p->warehouse_stock = (int) ($p->available_stock + $p->reserved_stock);
             unset($p->orderItems);
 
             // Find applicable active discount
@@ -200,12 +212,38 @@ class ProductController extends Controller
      */
     public function show($id)
     {
-        $product = Product::with(['category.discounts', 'brand', 'images', 'discounts', 'reviews.user', 'wishlists.user'])->find($id);
+        $product = Product::with([
+            'category.discounts',
+            'brand',
+            'images',
+            'discounts',
+            'reviews.user',
+            'wishlists.user',
+            'orderItems.order'
+        ])->find($id);
 
         if (!$product) {
             return response()->json(['success' => false, 'message' => 'Product not found'], 404);
         }
 
+        $validItems = $product->orderItems ? $product->orderItems->filter(function ($item) {
+            return $item->order && $item->order->status !== 'cancelled';
+        }) : collect();
+
+        $deliveredItems = $validItems->filter(function ($item) {
+            return strtolower($item->order->status) === 'delivered';
+        });
+
+        $reservedItems = $validItems->filter(function ($item) {
+            return in_array(strtolower($item->order->status), ['pending', 'processing']);
+        });
+
+        $product->sales_count = (int) $deliveredItems->sum('quantity');
+        $product->sold_count = $product->sales_count;
+        $product->reserved_stock = (int) $reservedItems->sum('quantity');
+        $product->available_stock = (int) $product->stock_quantity;
+        $product->warehouse_stock = (int) ($product->available_stock + $product->reserved_stock);
+        unset($product->orderItems);
         $today = date('Y-m-d');
         $activeDisc = collect($product->discounts)->first(function ($d) use ($today) {
             $validFrom = $d->valid_from ? date('Y-m-d', strtotime($d->valid_from)) : null;

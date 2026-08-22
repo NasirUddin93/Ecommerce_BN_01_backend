@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 13, 2026 at 08:43 AM
+-- Generation Time: Aug 16, 2026 at 06:23 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -97,7 +97,8 @@ INSERT INTO `categories` (`id`, `parent_id`, `name`, `status`, `description`, `i
 (6, NULL, 'Kurti & Tops', 1, 'Trendy Kurtis & Everyday Tops', 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80', '2026-08-07 03:49:20', '2026-08-07 10:52:03'),
 (7, NULL, 'Unstitched Suits', 1, '3-Piece & 4-Piece Unstitched Collection', 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80', '2026-08-07 03:49:20', '2026-08-07 10:52:03'),
 (8, NULL, 'Test Category 2', 1, 'Test Description 2', NULL, '2026-08-07 13:00:42', '2026-08-07 13:00:42'),
-(10, NULL, 'AA', 1, 'A', '/storage/uploads/categories/J9PpsCKzOJDyjmxKxroXASfWGvnSoTekMEcDfxTz.webp', '2026-08-07 13:03:56', '2026-08-07 13:06:12');
+(10, NULL, 'AA', 1, 'A', '/storage/uploads/categories/J9PpsCKzOJDyjmxKxroXASfWGvnSoTekMEcDfxTz.webp', '2026-08-07 13:03:56', '2026-08-07 13:06:12'),
+(12, NULL, 'Uncategorized', 1, 'Default fallback category for general and reassigned items', 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80', '2026-08-15 14:58:38', '2026-08-15 14:58:38');
 
 -- --------------------------------------------------------
 
@@ -128,9 +129,11 @@ CREATE TABLE `checkouts` (
 --
 
 INSERT INTO `checkouts` (`id`, `user_id`, `session_id`, `email`, `phone`, `first_name`, `last_name`, `address`, `city`, `state`, `zip_code`, `country`, `cart_items`, `created_at`, `updated_at`) VALUES
-(3, 14, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-09 08:11:44', '2026-08-09 10:42:03'),
+(3, 14, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-09 08:11:44', '2026-08-15 14:11:13'),
 (4, 15, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-11 03:04:38', '2026-08-11 03:04:38'),
-(5, 12, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-12 08:31:51', '2026-08-12 08:31:51');
+(5, 12, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[{\"cartItemId\":\"34-default-default\",\"productId\":\"34\",\"title\":\"AA\",\"price\":189027,\"originalPrice\":242342,\"image\":\"http:\\/\\/127.0.0.1:8000\\/storage\\/uploads\\/products\\/p82opC0DTDksW3ULNTJyviXBgGaWCE6QepIkisyK.webp\",\"quantity\":1}]', '2026-08-12 08:31:51', '2026-08-16 05:54:46'),
+(6, 16, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-14 03:34:15', '2026-08-15 09:03:42'),
+(7, 17, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '2026-08-15 09:14:58', '2026-08-15 09:14:58');
 
 -- --------------------------------------------------------
 
@@ -164,9 +167,10 @@ CREATE TABLE `coupons` (
 --
 
 INSERT INTO `coupons` (`id`, `code`, `description`, `discount_type`, `discount_value`, `min_purchase_amount`, `max_discount_amount`, `valid_from`, `valid_to`, `usage_limit`, `status`, `visibility`, `created_at`, `updated_at`, `assigned_user_id`, `activity_type`, `activity_threshold`, `activity_description`) VALUES
-(1, 'BLUNEL-BAINO32', NULL, 'percentage', 11.00, 11111.00, NULL, NULL, NULL, 11, 'active', 'public', '2026-08-09 00:00:14', '2026-08-09 00:17:56', NULL, NULL, 1, NULL),
+(1, 'BLUNEL-BAINO32', NULL, 'percentage', 11.00, 111.00, NULL, NULL, NULL, 11, 'active', 'public', '2026-08-09 00:00:14', '2026-08-13 08:43:19', NULL, NULL, 1, NULL),
 (2, 'SAVE-00GUA', NULL, 'percentage', 23.00, 111.00, NULL, NULL, NULL, 100, 'active', 'public', '2026-08-09 00:11:49', '2026-08-09 09:18:58', NULL, NULL, 1, NULL),
-(3, 'BLUNEL10', NULL, 'percentage', 10.00, 0.00, NULL, NULL, NULL, 9999, 'active', 'public', '2026-08-09 08:12:45', '2026-08-09 08:12:45', NULL, NULL, 1, NULL);
+(3, 'BLUNEL10', NULL, 'percentage', 10.00, 0.00, NULL, NULL, NULL, 9999, 'active', 'public', '2026-08-09 08:12:45', '2026-08-09 08:12:45', NULL, NULL, 1, NULL),
+(4, 'AAAAAAAAAAA', 'ddsfs', 'fixed', 222.00, 1111.00, NULL, NULL, NULL, 2, 'active', 'public', '2026-08-16 05:43:19', '2026-08-16 05:43:19', NULL, NULL, 1, NULL);
 
 -- --------------------------------------------------------
 
@@ -191,7 +195,10 @@ CREATE TABLE `coupon_usages` (
 
 INSERT INTO `coupon_usages` (`id`, `coupon_id`, `user_id`, `order_id`, `used_at`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 2, 14, 18, '2026-08-09 10:24:43', '2026-08-09 10:24:43', '2026-08-09 10:24:43', NULL),
-(2, 2, 14, 19, '2026-08-09 10:42:03', '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL);
+(2, 2, 14, 19, '2026-08-09 10:42:03', '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL),
+(3, 1, 14, 20, '2026-08-13 08:43:25', '2026-08-13 08:43:25', '2026-08-13 08:43:25', NULL),
+(4, 1, 14, 21, '2026-08-13 09:05:54', '2026-08-13 09:05:54', '2026-08-13 09:05:54', NULL),
+(5, 1, 14, 29, '2026-08-13 11:30:12', '2026-08-13 11:30:12', '2026-08-13 11:30:12', NULL);
 
 -- --------------------------------------------------------
 
@@ -217,12 +224,11 @@ CREATE TABLE `discounts` (
 --
 
 INSERT INTO `discounts` (`id`, `title`, `product_id`, `category_id`, `discount_type`, `discount_value`, `valid_from`, `valid_to`, `created_at`, `updated_at`) VALUES
-(1, 'SSSSSSSSSSSSS', 34, NULL, 'percentage', 22.00, '2026-08-09', '2026-08-13', '2026-08-09 00:46:03', '2026-08-09 00:46:03'),
-(2, 'SSSSSSSSSSSSS', 29, NULL, 'percentage', 22.00, '2026-08-09', '2026-08-13', '2026-08-09 00:46:03', '2026-08-09 00:46:03'),
-(3, 'wdwd', 34, NULL, 'percentage', 33.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:35', '2026-08-09 07:45:35'),
+(3, 'wdwd', 34, NULL, 'percentage', 11.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:35', '2026-08-14 03:54:27'),
 (4, 'wdwd', 26, NULL, 'percentage', 33.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:36', '2026-08-09 07:45:36'),
 (5, 'wdwd', 28, NULL, 'percentage', 33.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:36', '2026-08-09 07:45:36'),
-(6, 'wdwd', 30, NULL, 'percentage', 33.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:36', '2026-08-09 07:45:36');
+(6, 'wdwd', 30, NULL, 'percentage', 33.00, '2026-08-09', '2026-08-29', '2026-08-09 07:45:36', '2026-08-09 07:45:36'),
+(7, 'aaaa', 37, NULL, 'percentage', 44.00, '2026-08-16', '2026-11-30', '2026-08-16 05:44:28', '2026-08-16 05:45:15');
 
 -- --------------------------------------------------------
 
@@ -348,7 +354,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (36, '2026_08_02_210000_create_product_chats_table', 1),
 (37, '2026_08_08_000001_add_phone_and_address_to_users_table', 2),
 (38, '2026_08_09_000001_add_title_to_discounts_table', 3),
-(39, '2026_08_09_000002_add_is_featured_to_products_table', 4);
+(39, '2026_08_09_000002_add_is_featured_to_products_table', 4),
+(40, '2026_08_13_212900_update_payments_and_transactions_status_enum', 5);
 
 -- --------------------------------------------------------
 
@@ -398,7 +405,25 @@ INSERT INTO `orders` (`id`, `order_code`, `user_id`, `total_amount`, `discount_a
 (16, 'U2ADIBPS', 12, 5200.00, 0.00, 60.00, 5260.00, 'pending', NULL, '2026-08-09 08:08:53', '2026-08-09 08:08:53'),
 (17, 'SQKL8GBT', 14, 436732.37, 130428.63, 80.00, 436732.37, 'pending', NULL, '2026-08-09 10:07:08', '2026-08-09 10:07:08'),
 (18, '4FTI7DM3', 14, 1602.29, 454.71, 80.00, 1602.29, 'pending', NULL, '2026-08-09 10:24:43', '2026-08-09 10:24:43'),
-(19, '7L49J0EH', 14, 777.62, 208.38, 80.00, 777.62, 'delivered', NULL, '2026-08-09 10:42:03', '2026-08-09 10:52:25');
+(19, '7L49J0EH', 14, 777.62, 208.38, 80.00, 777.62, 'delivered', NULL, '2026-08-09 10:42:03', '2026-08-09 10:52:25'),
+(20, 'CAVUCBTD', 14, 8877.65, 1087.35, 80.00, 8877.65, 'delivered', NULL, '2026-08-13 08:43:25', '2026-08-13 08:55:19'),
+(21, 'DB73HRX6', 14, 29005.00, 3575.00, 80.00, 29005.00, 'cancelled', NULL, '2026-08-13 09:05:54', '2026-08-13 09:45:06'),
+(22, 'OSYVHL47', 14, 15896.00, 0.00, 80.00, 15896.00, 'cancelled', NULL, '2026-08-13 09:07:48', '2026-08-13 09:45:02'),
+(23, '1ABAF0QT', 14, 382.00, 0.00, 80.00, 382.00, 'cancelled', NULL, '2026-08-13 09:24:09', '2026-08-13 09:44:58'),
+(24, '7NQED4GH', 14, 382.00, 0.00, 80.00, 382.00, 'cancelled', NULL, '2026-08-13 09:24:21', '2026-08-13 09:44:54'),
+(25, 'CBB15MLQ', 14, 382.00, 0.00, 80.00, 382.00, 'cancelled', NULL, '2026-08-13 09:27:34', '2026-08-13 09:31:07'),
+(26, 'O5NBYONR', 14, 3330.00, 0.00, 80.00, 3330.00, 'pending', NULL, '2026-08-13 09:45:37', '2026-08-13 09:45:37'),
+(27, 'WUTIGN94', 14, 3330.00, 0.00, 80.00, 3330.00, 'cancelled', NULL, '2026-08-13 10:04:10', '2026-08-15 12:34:32'),
+(28, 'Z8X6DQBG', 14, 2057.00, 0.00, 80.00, 2057.00, 'delivered', NULL, '2026-08-13 10:04:21', '2026-08-15 09:29:20'),
+(29, 'R43JX478', 14, 1009484.18, 124757.82, 80.00, 1009484.18, 'cancelled', NULL, '2026-08-13 11:30:12', '2026-08-13 11:57:07'),
+(30, '6VT1KGHB', 14, 189107.00, 0.00, 80.00, 189107.00, 'delivered', NULL, '2026-08-13 11:50:48', '2026-08-13 11:57:00'),
+(31, '9NJ66P6K', 14, 189107.00, 0.00, 80.00, 189107.00, 'delivered', NULL, '2026-08-13 11:55:50', '2026-08-13 11:56:58'),
+(32, 'JUFP6I7O', 14, 189107.00, 0.00, 80.00, 189107.00, 'delivered', NULL, '2026-08-13 11:56:26', '2026-08-13 11:56:56'),
+(33, 'D8OIGV5M', 16, 26080.00, 0.00, 80.00, 26080.00, 'pending', NULL, '2026-08-14 03:57:56', '2026-08-14 03:57:56'),
+(34, 'MJ7XZHN8', 16, 2588288.00, 0.00, 80.00, 2588288.00, 'cancelled', NULL, '2026-08-14 04:20:31', '2026-08-14 04:21:02'),
+(35, 'CXMKRJU8', 16, 215764.00, 0.00, 80.00, 215764.00, 'delivered', NULL, '2026-08-14 04:21:20', '2026-08-14 04:21:51'),
+(36, '2ZLXB9SX', 16, 2127.00, 0.00, 150.00, 2127.00, 'pending', NULL, '2026-08-15 09:03:42', '2026-08-15 09:03:42'),
+(37, '2UKN0A62', 14, 3080.00, 0.00, 80.00, 3080.00, 'pending', NULL, '2026-08-15 14:11:13', '2026-08-15 14:11:13');
 
 -- --------------------------------------------------------
 
@@ -432,7 +457,25 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `variant_id`, `quanti
 (14, 17, 34, NULL, 2, 189027.00, 0.00, '2026-08-09 10:07:08', '2026-08-09 10:07:08', NULL),
 (15, 17, 34, NULL, 1, 189027.00, 0.00, '2026-08-09 10:07:08', '2026-08-09 10:07:08', NULL),
 (16, 18, 26, NULL, 1, 1977.00, 0.00, '2026-08-09 10:24:43', '2026-08-09 10:24:43', NULL),
-(17, 19, 28, NULL, 3, 302.00, 0.00, '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL);
+(17, 19, 28, NULL, 3, 302.00, 0.00, '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL),
+(18, 20, 26, NULL, 5, 1977.00, 0.00, '2026-08-13 08:43:25', '2026-08-13 08:43:25', NULL),
+(19, 21, 17, NULL, 10, 3250.00, 0.00, '2026-08-13 09:05:54', '2026-08-13 09:05:54', NULL),
+(20, 22, 26, NULL, 8, 1977.00, 0.00, '2026-08-13 09:07:48', '2026-08-13 09:07:48', NULL),
+(21, 23, 28, NULL, 1, 302.00, 0.00, '2026-08-13 09:24:09', '2026-08-13 09:24:09', NULL),
+(22, 24, 28, NULL, 1, 302.00, 0.00, '2026-08-13 09:24:21', '2026-08-13 09:24:21', NULL),
+(23, 25, 28, NULL, 1, 302.00, 0.00, '2026-08-13 09:27:34', '2026-08-13 09:27:34', NULL),
+(24, 26, 17, NULL, 1, 3250.00, 0.00, '2026-08-13 09:45:37', '2026-08-13 09:45:37', NULL),
+(25, 27, 17, NULL, 1, 3250.00, 0.00, '2026-08-13 10:04:10', '2026-08-13 10:04:10', NULL),
+(26, 28, 26, NULL, 1, 1977.00, 0.00, '2026-08-13 10:04:21', '2026-08-13 10:04:21', NULL),
+(27, 29, 34, NULL, 6, 189027.00, 0.00, '2026-08-13 11:30:12', '2026-08-13 11:30:12', NULL),
+(28, 30, 34, NULL, 1, 189027.00, 0.00, '2026-08-13 11:50:48', '2026-08-13 11:50:48', NULL),
+(29, 31, 34, NULL, 1, 189027.00, 0.00, '2026-08-13 11:55:50', '2026-08-13 11:55:50', NULL),
+(30, 32, 34, NULL, 1, 189027.00, 0.00, '2026-08-13 11:56:26', '2026-08-13 11:56:26', NULL),
+(31, 33, 17, NULL, 8, 3250.00, 0.00, '2026-08-14 03:57:56', '2026-08-14 03:57:56', NULL),
+(32, 34, 34, NULL, 12, 215684.00, 0.00, '2026-08-14 04:20:31', '2026-08-14 04:20:31', NULL),
+(33, 35, 34, NULL, 1, 215684.00, 0.00, '2026-08-14 04:21:20', '2026-08-14 04:21:20', NULL),
+(34, 36, 26, NULL, 1, 1977.00, 0.00, '2026-08-15 09:03:42', '2026-08-15 09:03:42', NULL),
+(35, 37, 37, NULL, 3, 1000.00, 0.00, '2026-08-15 14:11:13', '2026-08-15 14:11:13', NULL);
 
 -- --------------------------------------------------------
 
@@ -463,7 +506,25 @@ INSERT INTO `order_shippings` (`id`, `order_id`, `shipping_method_id`, `address`
 (14, 16, 1, '45 Banani Road 11, Block C, Dhaka 1213', 'TRK-ABF22E32', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL),
 (15, 17, 1, 'sdvsvvverdv', NULL, '2026-08-09 10:07:08', '2026-08-09 10:07:08', NULL),
 (16, 18, 1, 'AAAAAAAAA', NULL, '2026-08-09 10:24:43', '2026-08-09 10:24:43', NULL),
-(17, 19, 1, 'AAAAAAAAA', NULL, '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL);
+(17, 19, 1, 'AAAAAAAAA', NULL, '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL),
+(18, 20, 1, 'AAAAAAAAA', NULL, '2026-08-13 08:43:25', '2026-08-13 08:43:25', NULL),
+(19, 21, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:05:54', '2026-08-13 09:05:54', NULL),
+(20, 22, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:07:48', '2026-08-13 09:07:48', NULL),
+(21, 23, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:24:09', '2026-08-13 09:24:09', NULL),
+(22, 24, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:24:21', '2026-08-13 09:24:21', NULL),
+(23, 25, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:27:34', '2026-08-13 09:27:34', NULL),
+(24, 26, 1, 'AAAAAAAAA', NULL, '2026-08-13 09:45:37', '2026-08-13 09:45:37', NULL),
+(25, 27, 1, 'AAAAAAAAA', NULL, '2026-08-13 10:04:10', '2026-08-13 10:04:10', NULL),
+(26, 28, 1, 'AAAAAAAAA', NULL, '2026-08-13 10:04:21', '2026-08-13 10:04:21', NULL),
+(27, 29, 1, 'AAAAAAAAA', NULL, '2026-08-13 11:30:12', '2026-08-13 11:30:12', NULL),
+(28, 30, 1, 'AAAAAAAAA', NULL, '2026-08-13 11:50:48', '2026-08-13 11:50:48', NULL),
+(29, 31, 1, 'AAAAAAAAA', NULL, '2026-08-13 11:55:50', '2026-08-13 11:55:50', NULL),
+(30, 32, 1, 'AAAAAAAAA', NULL, '2026-08-13 11:56:26', '2026-08-13 11:56:26', NULL),
+(31, 33, 1, 'BBBBBBBB', NULL, '2026-08-14 03:57:56', '2026-08-14 03:57:56', NULL),
+(32, 34, 1, 'BBB', NULL, '2026-08-14 04:20:31', '2026-08-14 04:20:31', NULL),
+(33, 35, 1, 'BBBBBB', NULL, '2026-08-14 04:21:20', '2026-08-14 04:21:20', NULL),
+(34, 36, 1, 'BABBBBBAB', NULL, '2026-08-15 09:03:42', '2026-08-15 09:03:42', NULL),
+(35, 37, 1, 'AAAAAAAAA', NULL, '2026-08-15 14:11:13', '2026-08-15 14:11:13', NULL);
 
 -- --------------------------------------------------------
 
@@ -489,7 +550,7 @@ CREATE TABLE `payments` (
   `payment_method` enum('card','mobile_banking','COD') NOT NULL,
   `transaction_id` varchar(150) NOT NULL,
   `amount` decimal(10,2) NOT NULL,
-  `status` enum('pending','success','failed') NOT NULL,
+  `status` enum('pending','success','failed','cancelled') NOT NULL DEFAULT 'pending',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
@@ -504,7 +565,25 @@ INSERT INTO `payments` (`id`, `order_id`, `payment_method`, `transaction_id`, `a
 (2, 13, 'COD', 'PAY-352CC494', 1910.00, 'pending', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL),
 (3, 14, 'COD', 'PAY-7AC3E477', 1610.00, 'pending', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL),
 (4, 15, 'COD', 'PAY-B0F6D9FA', 6860.00, 'pending', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL),
-(5, 16, 'COD', 'PAY-3F9198D0', 5260.00, 'pending', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL);
+(5, 16, 'COD', 'PAY-3F9198D0', 5260.00, 'pending', '2026-08-09 08:08:53', '2026-08-09 08:08:53', NULL),
+(6, 20, 'COD', 'TRX-84D79D87', 8877.65, 'success', '2026-08-13 08:43:25', '2026-08-13 08:43:25', NULL),
+(7, 21, 'COD', 'TRX-F98D5D6E', 29005.00, 'cancelled', '2026-08-13 09:05:54', '2026-08-13 09:45:06', NULL),
+(8, 22, 'COD', 'TRX-6E970D22', 15896.00, 'cancelled', '2026-08-13 09:07:48', '2026-08-13 09:45:02', NULL),
+(9, 23, 'COD', 'TRX-515AAAC0', 382.00, 'cancelled', '2026-08-13 09:24:09', '2026-08-13 09:44:58', NULL),
+(10, 24, 'COD', 'TRX-4B90D0D7', 382.00, 'cancelled', '2026-08-13 09:24:21', '2026-08-13 09:44:54', NULL),
+(11, 25, 'COD', 'TRX-6B0C572C', 382.00, 'cancelled', '2026-08-13 09:27:34', '2026-08-13 09:31:07', NULL),
+(12, 26, 'COD', 'TRX-7CD0925C', 3330.00, 'success', '2026-08-13 09:45:37', '2026-08-13 09:45:37', NULL),
+(13, 27, 'COD', 'TRX-4EF313BC', 3330.00, 'cancelled', '2026-08-13 10:04:10', '2026-08-15 12:34:32', NULL),
+(14, 28, 'COD', 'TRX-EFA05FF3', 2057.00, 'success', '2026-08-13 10:04:21', '2026-08-13 10:04:21', NULL),
+(15, 29, 'COD', 'TRX-911DADB7', 1009484.18, 'cancelled', '2026-08-13 11:30:12', '2026-08-13 11:57:07', NULL),
+(16, 30, 'COD', 'TRX-CD32A7B5', 189107.00, 'success', '2026-08-13 11:50:48', '2026-08-13 11:50:48', NULL),
+(17, 31, 'COD', 'TRX-CC5DB01D', 189107.00, 'success', '2026-08-13 11:55:50', '2026-08-13 11:55:50', NULL),
+(18, 32, 'COD', 'TRX-111CEC86', 189107.00, 'success', '2026-08-13 11:56:26', '2026-08-13 11:56:26', NULL),
+(19, 33, 'COD', 'TRX-2EAF3848', 26080.00, 'success', '2026-08-14 03:57:56', '2026-08-14 03:57:56', NULL),
+(20, 34, 'COD', 'TRX-DD99F11F', 2588288.00, 'cancelled', '2026-08-14 04:20:31', '2026-08-14 04:21:02', NULL),
+(21, 35, 'COD', 'TRX-4393B109', 215764.00, 'success', '2026-08-14 04:21:20', '2026-08-14 04:21:20', NULL),
+(22, 36, 'COD', 'TRX-E89C90C7', 2127.00, 'success', '2026-08-15 09:03:42', '2026-08-15 09:03:42', NULL),
+(23, 37, 'COD', 'TRX-273206CB', 3080.00, 'success', '2026-08-15 14:11:13', '2026-08-15 14:11:13', NULL);
 
 -- --------------------------------------------------------
 
@@ -558,7 +637,22 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (26, 'App\\Models\\User', 14, 'token', '51a53949f593b4033890bf0a72c3e7feace5035318c158a150afc0b934c097c9', '[\"*\"]', '2026-08-09 10:51:40', NULL, '2026-08-09 10:06:41', '2026-08-09 10:51:40'),
 (27, 'App\\Models\\User', 14, 'token', 'd363c9174a6b643b3bf9ccf2d7bd42dbb1d2c907b09e7e67ed335ae246733126', '[\"*\"]', '2026-08-12 08:31:22', NULL, '2026-08-09 10:51:58', '2026-08-12 08:31:22'),
 (28, 'App\\Models\\User', 15, 'token', '88251ebf8a63608808a243fdbc68cb63eb7e43de363b1bd521f36d40620e11b3', '[\"*\"]', '2026-08-11 03:10:59', NULL, '2026-08-11 03:04:37', '2026-08-11 03:10:59'),
-(29, 'App\\Models\\User', 12, 'token', '01b8efdf56797a6cc4f96b24160658e07c3693eef5775e9524e51543e98d4676', '[\"*\"]', '2026-08-12 08:32:41', NULL, '2026-08-12 08:31:50', '2026-08-12 08:32:41');
+(29, 'App\\Models\\User', 12, 'token', '01b8efdf56797a6cc4f96b24160658e07c3693eef5775e9524e51543e98d4676', '[\"*\"]', '2026-08-13 08:24:30', NULL, '2026-08-12 08:31:50', '2026-08-13 08:24:30'),
+(30, 'App\\Models\\User', 14, 'token', 'ba5494190ed2123088edcb1024347b75cd4d2ec0bd7abd5dd23667ceb15c5613', '[\"*\"]', '2026-08-14 03:05:15', NULL, '2026-08-13 08:25:21', '2026-08-14 03:05:15'),
+(31, 'App\\Models\\User', 14, 'token', 'd456385b1130847df76a2f7790a59c1ae9467c9c00f41edce209dbf75b486b0f', '[\"*\"]', '2026-08-14 03:33:37', NULL, '2026-08-14 03:05:33', '2026-08-14 03:33:37'),
+(32, 'App\\Models\\User', 16, 'token', 'bcdb652a428c3105b24309660328894fc210000b89bfdc68b469ff00b7c19d23', '[\"*\"]', '2026-08-14 03:35:15', NULL, '2026-08-14 03:34:14', '2026-08-14 03:35:15'),
+(33, 'App\\Models\\User', 14, 'token', '97a73008877a6c839252651de0df18af067f518ed8574d77782b7ca62594a916', '[\"*\"]', '2026-08-14 03:54:35', NULL, '2026-08-14 03:36:10', '2026-08-14 03:54:35'),
+(34, 'App\\Models\\User', 16, 'token', '21b1296341aee16d321f45cd248c27fb5c425de969fa12a0649a63170ed0b3a6', '[\"*\"]', '2026-08-15 09:12:22', NULL, '2026-08-14 03:57:23', '2026-08-15 09:12:22'),
+(35, 'App\\Models\\User', 17, 'token', 'd0e9a41f0cbfdaf4a0cf7862d0c9030d03562b3f0eecd241a0900069992ef425', '[\"*\"]', '2026-08-15 09:14:59', NULL, '2026-08-15 09:14:58', '2026-08-15 09:14:59'),
+(36, 'App\\Models\\User', 17, 'token', '999d002c89f94b573b738fc53df02b03b005ce0f4067566bf14acc3213ca93d0', '[\"*\"]', '2026-08-15 09:15:38', NULL, '2026-08-15 09:15:38', '2026-08-15 09:15:38'),
+(37, 'App\\Models\\User', 17, 'token', '973a28bcf440bb9710de446f6416dbb1124f98bc30ffa25d2a083f28a8c96287', '[\"*\"]', '2026-08-15 09:23:46', NULL, '2026-08-15 09:22:22', '2026-08-15 09:23:46'),
+(38, 'App\\Models\\User', 14, 'token', '1f23b946f8dc082b7db24dd9ad5bf7f82c47a79c808d0b328dbd6a6e7427674d', '[\"*\"]', '2026-08-15 09:25:41', NULL, '2026-08-15 09:24:33', '2026-08-15 09:25:41'),
+(39, 'App\\Models\\User', 14, 'token', 'f737b36a38585dd1a2dddbc1024ad9b357a9505434d4c39ca4640aaa1639a570', '[\"*\"]', '2026-08-15 09:31:24', NULL, '2026-08-15 09:26:25', '2026-08-15 09:31:24'),
+(40, 'App\\Models\\User', 14, 'token', '7b2d0554a08c76ef6b642473cacb5f36d41b2d241c3320693028b0ae8591e2a6', '[\"*\"]', '2026-08-16 05:45:27', NULL, '2026-08-15 09:31:49', '2026-08-16 05:45:27'),
+(41, 'App\\Models\\User', 12, 'token', 'b8028d194045dfeacf3630ac3ac1c7cf203e935e53c16486f111754c675a0f54', '[\"*\"]', '2026-08-16 06:34:43', NULL, '2026-08-15 10:28:57', '2026-08-16 06:34:43'),
+(42, 'App\\Models\\User', 17, 'token', '070cf5c1f5015c1b85fb771a53e01fe6ed66985a282ad5aecb8d56fd58f8b9ef', '[\"*\"]', '2026-08-16 05:48:59', NULL, '2026-08-16 05:48:29', '2026-08-16 05:48:59'),
+(43, 'App\\Models\\User', 17, 'token', 'a83a91b9a119d3422665ee0098de612d18d19b79d65157f0f8c0535db3943705', '[\"*\"]', '2026-08-16 06:18:30', NULL, '2026-08-16 05:49:54', '2026-08-16 06:18:30'),
+(44, 'App\\Models\\User', 17, 'token', '10397b3ef7521f33f164d40520750c741fe170fa3a445cc1de824c88bc33800c', '[\"*\"]', '2026-08-16 06:27:18', NULL, '2026-08-16 06:19:39', '2026-08-16 06:27:18');
 
 -- --------------------------------------------------------
 
@@ -603,28 +697,29 @@ INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `sku`, `descrip
 (10, 5, 1, 'Gold-Plated Traditional Temple Bangles Set', 'BLN-JWL-014', 'Classic antique gold finish temple jewelry bangles pair.', 2400.00, 48, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 0, NULL, '2026-08-07 08:36:17', '2026-08-07 08:36:17'),
 (11, 6, 1, 'Classic Cotton Block Print Kurti', 'BLN-KRT-008', 'Hand-block printed pure cotton casual tunic top.', 1850.00, 46, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 0, NULL, '2026-08-07 08:36:17', '2026-08-07 08:36:17'),
 (12, 6, 1, 'Velvet Touch Festive Kurti Set', 'BLN-KRT-004', 'Soft velvet kurti paired with comfortable trousers and sheer dupatta.', 3800.00, 34, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 0, NULL, '2026-08-07 08:36:17', '2026-08-07 08:36:17'),
-(13, 7, 1, 'Pastel Floral Chiffon Unstitched 3-Piece', 'BLN-CHF-005', 'Lightweight breathable chiffon ensemble suitable for custom tailoring.', 3200.00, 45, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 1, NULL, '2026-08-07 08:36:17', '2026-08-11 01:39:24'),
+(13, 7, 1, 'Pastel Floral Chiffon Unstitched 3-Piece', 'BLN-CHF-005', 'Lightweight breathable chiffon ensemble suitable for custom tailoring.', 3200.00, 45, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 1, NULL, '2026-08-07 08:36:17', '2026-08-16 06:34:42'),
 (14, 7, 1, 'Embellished Partywear Pakistani Lawn Suit', 'BLN-LWN-007', 'Premium 3-piece printed lawn set with cutwork lace and digital chiffon dupatta.', 5200.00, 15, 60.000, 1, '2025-01-01', '2025-12-31', 'active', 0, NULL, '2026-08-07 08:36:17', '2026-08-07 08:36:17'),
 (15, 1, 1, 'Premium Embroidered Shiffon Georgette 4-Piece AR-505', 'AR-505-PST', 'Gorgeous 4-Piece Embroidered Shiffon Georgette suit set with heavy embroidery on shirt and dupatta.', 1245000.00, 24, NULL, 0, NULL, NULL, 'active', 0, '2026-08-07 13:36:19', '2026-08-07 10:52:03', '2026-08-07 13:36:19'),
-(16, 2, 1, 'Georgette Embroidered Saree for Women S-4060', 'S-4060-PEST', 'Elegant Georgette saree featuring intricate thread embroidery work with unstitched blouse piece.', 2690.00, 14, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-11 01:39:23'),
-(17, 3, 1, 'Luxury Women\'s Gowns | Perfect for Every Occasion AR-826', 'AR-826-BIS', 'High-end designer gown made from premium Silk blend fabric with shimmering zardozi highlights.', 3250.00, 10, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-09 01:07:02'),
-(18, 1, 1, 'Premium Soft Cotton Digital Print 3-Piece Salwar Kameez', 'CP-301-DIG', '100% breathable summer cotton 3-piece suit with vibrant digital floral printing.', 1550.00, 30, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
+(16, 2, 1, 'Georgette Embroidered Saree for Women S-4060', 'S-4060-PEST', 'Elegant Georgette saree featuring intricate thread embroidery work with unstitched blouse piece.', 2690.00, 14, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-16 06:34:42'),
+(17, 3, 1, 'Luxury Women\'s Gowns | Perfect for Every Occasion AR-826', 'AR-826-BIS', 'High-end designer gown made from premium Silk blend fabric with shimmering zardozi highlights.', 3250.00, 1, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-15 12:34:32'),
+(18, 1, 1, 'Premium Soft Cotton Digital Print 3-Piece Salwar Kameez', 'CP-301-DIG', '100% breathable summer cotton 3-piece suit with vibrant digital floral printing.', 1550.00, 30, NULL, 0, NULL, NULL, 'active', 0, '2026-08-15 12:05:24', '2026-08-07 10:52:03', '2026-08-15 12:05:24'),
 (19, 1, 1, 'Embroidered Georgette Sharara Suit Set AR-84', 'AR-84-BK', 'Partywear flared Sharara suit set with mirror work detailing and organza dupatta.', 2890.00, 18, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-09 01:07:04'),
-(20, 4, 1, 'Casual Embroidered Kaftan Set – CEY Fabric', 'KFT-102-CEY', 'Relaxed fit embroidered kaftan dress crafted from non-iron CEY crushed fabric.', 1850.00, 20, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-11 01:39:24'),
+(20, 4, 1, 'Casual Embroidered Kaftan Set – CEY Fabric', 'KFT-102-CEY', 'Relaxed fit embroidered kaftan dress crafted from non-iron CEY crushed fabric.', 1850.00, 20, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-16 06:34:42'),
 (21, 3, 1, 'Elegant Bloom Popcorn 1 Piece Gown | LB-1101', 'LB-1101-POP', 'Stylish 1-piece gown in popcorn textured stretch fabric with belt tie.', 1450.00, 25, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
-(22, 2, 1, 'Green Georgette Saree with Golden Embroidery Work', 'SR-502-GRN', 'Royal emerald green Georgette saree with intricate zari borders and pallu.', 2450.00, 12, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-11 01:39:24'),
+(22, 2, 1, 'Green Georgette Saree with Golden Embroidery Work', 'SR-502-GRN', 'Royal emerald green Georgette saree with intricate zari borders and pallu.', 2450.00, 12, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 10:52:03', '2026-08-16 06:34:42'),
 (23, 3, 1, 'Premium CEY Fabric Co-Ord Set (Two Piece) | LB-201', 'LB-201-CORD', 'Modern 2-piece top & trousers co-ord set suitable for casual outings.', 1690.00, 22, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
 (24, 1, 1, 'Georgette Semi Stitched Salwar Suit AR-503', 'AR-503-PU', 'Semi-stitched designer Georgette kameez with heavy neck work and chiffon dupatta.', 1345.00, 28, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
 (25, 2, 1, 'Katan Silk Traditional Printed Saree ST-902', 'ST-902-KAT', 'Traditional Bangladeshi Katan silk saree with royal motif weaves.', 3100.00, 9, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
-(26, 4, 1, 'Dubai Nida Abaya with Matching Hijab MB-301', 'MB-301-ABY', 'Imported Dubai Nida fabric front-open abaya with stone embellished sleeves and hijab.', 2950.00, 13, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-09 10:24:43'),
+(26, 4, 1, 'Dubai Nida Abaya with Matching Hijab MB-301', 'MB-301-ABY', 'Imported Dubai Nida fabric front-open abaya with stone embellished sleeves and hijab.', 2950.00, 6, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-15 09:03:42'),
 (27, 4, 1, 'Premium Pearl Chiffon Instant Hijab Combo Pack', 'HJB-3PK-PRL', 'Pack of 3 instant pull-on pearl chiffon hijabs in pastel color combinations.', 890.00, 40, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
-(28, 5, 1, 'Elegant Diamond Cut Earrings | ER-2007', 'ER-2007-DMC', 'Lightweight gold-plated diamond cut drop earrings with crystal stones.', 450.00, 47, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-09 10:42:03'),
+(28, 5, 1, 'Elegant Diamond Cut Earrings | ER-2007', 'ER-2007-DMC', 'Lightweight gold-plated diamond cut drop earrings with crystal stones.', 450.00, 47, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-13 09:44:58'),
 (29, 5, 1, 'Gold Plated Kundan Necklace Set with Earrings', 'NK-102-KDN', 'Bridal Kundan choker necklace set with pearl drops and matching earrings.', 1850.00, 16, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
 (30, 5, 1, 'Handcrafted Traditional Jhumka Earrings Box', 'ER-3010-JMK', 'Traditional antique finished oxidized silver Jhumka earrings with meenakari work.', 650.00, 35, NULL, 0, NULL, NULL, 'active', 0, NULL, '2026-08-07 10:52:03', '2026-08-07 10:55:17'),
 (31, 1, 1, 'Updated Silk Suit Name', 'BLN-6B4745', NULL, 3200.00, 20, NULL, 0, NULL, NULL, 'active', 0, '2026-08-07 13:36:18', '2026-08-07 13:25:55', '2026-08-07 13:36:18'),
 (32, 10, 1, 'AA', 'A-1FSQJW', NULL, 12.00, 1, NULL, 0, NULL, NULL, 'active', 0, '2026-08-07 13:32:31', '2026-08-07 13:27:19', '2026-08-07 13:32:31'),
 (33, 10, 1, 'AA', '2342342ERW', '{\"Category\":\"AA\",\"SKU\":\"2342342ERW\",\"Fabric / Material\":\"Pure Georgette\",\"svsv\":\"sdv\",\"dvsdvsdv\":\"32432r32\"}', 432.00, 34, NULL, 0, NULL, NULL, 'active', 0, '2026-08-07 13:36:17', '2026-08-07 13:32:50', '2026-08-07 13:36:17'),
-(34, 10, 1, 'AA', 'QWA-N15Y7W', '{\"_description\":\"afsdfafsfdfdf\",\"Category\":\"AA\",\"SKU\":\"QWA-N15Y7W\",\"Stitching Type\":\"Semi-Stitched\",\"Care Instructions\":\"Dry Clean Only\",\"qeqweqw\":\"sfewf\"}', 242342.00, 316, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 13:37:00', '2026-08-11 01:39:24');
+(34, 10, 1, 'AA', 'QWA-N15Y7W', '{\"_description\":\"afsdfafsfdfdf\",\"Category\":\"AA\",\"SKU\":\"QWA-N15Y7W\",\"Stitching Type\":\"Semi-Stitched\",\"Care Instructions\":\"Dry Clean Only\",\"qeqweqw\":\"sfewf\"}', 242342.00, 312, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-07 13:37:00', '2026-08-16 06:34:42'),
+(37, 12, 1, 'CCCCCCCCC', 'C-I4L8I2', '{\"_description\":\"Premium authentic fashion designed for comfort and style.\",\"Category\":\"AA\",\"SKU\":\"C-I4L8I2\",\"Metal\":\"100%\"}', 1000.00, 12, NULL, 0, NULL, NULL, 'active', 1, NULL, '2026-08-15 11:26:48', '2026-08-16 06:34:42');
 
 -- --------------------------------------------------------
 
@@ -653,7 +748,12 @@ CREATE TABLE `product_chats` (
 
 INSERT INTO `product_chats` (`id`, `product_id`, `user_id`, `customer_name`, `customer_email`, `question`, `reply`, `replied_by`, `replied_at`, `status`, `created_at`, `updated_at`) VALUES
 (1, 28, 14, 'A Customer', 'A@g.com', 'cc d', 'YIYO', NULL, '2026-08-09 11:15:39', 'replied', '2026-08-09 11:12:42', '2026-08-09 11:15:39'),
-(2, 28, 14, 'A Customer', 'A@g.com', 'adasdssad', 'cvvcvb', NULL, '2026-08-09 11:17:57', 'replied', '2026-08-09 11:17:42', '2026-08-09 11:17:57');
+(2, 28, 14, 'A Customer', 'A@g.com', 'adasdssad', 'cvvcvb', NULL, '2026-08-09 11:17:57', 'replied', '2026-08-09 11:17:42', '2026-08-09 11:17:57'),
+(3, 34, 16, 'B Customer', 'B@g.com', 'dfbdfbdf', 'bdfbfd', NULL, '2026-08-14 03:36:39', 'replied', '2026-08-14 03:34:46', '2026-08-14 03:36:39'),
+(4, 34, 14, 'A Customer', 'A@g.com', 'sdvsdvdv', 'sfvfs', NULL, '2026-08-14 03:36:33', 'replied', '2026-08-14 03:36:22', '2026-08-14 03:36:33'),
+(5, 37, 12, 'Admin User', 'admin@gmail.com', 'Is this product available in red color?', NULL, NULL, NULL, 'pending', '2026-08-16 05:58:37', '2026-08-16 05:58:37'),
+(6, 37, 17, 'C Customer', 'C@g.com', 'hi hi', NULL, NULL, NULL, 'pending', '2026-08-16 06:18:30', '2026-08-16 06:18:30'),
+(7, 37, 17, 'C Customer', 'C@g.com', 'ggg', 'sdvfbdbdbf', NULL, '2026-08-16 06:27:06', 'replied', '2026-08-16 06:19:47', '2026-08-16 06:27:06');
 
 -- --------------------------------------------------------
 
@@ -714,7 +814,9 @@ INSERT INTO `product_images` (`id`, `product_id`, `image_url`, `is_primary`, `de
 (36, 33, '/storage/uploads/products/NWokInUkFBYjxzcQrXf5po2H4K7EtKB9kae7uzST.jpg', 0, NULL, '2026-08-07 13:32:50', '2026-08-07 13:32:50'),
 (37, 34, '/storage/uploads/products/p82opC0DTDksW3ULNTJyviXBgGaWCE6QepIkisyK.webp', 1, NULL, '2026-08-07 13:37:00', '2026-08-07 13:37:00'),
 (38, 34, '/storage/uploads/products/RVWmqXn4l6sRWYz4DIBExvnSiiueVEzMO9aCZQFg.jpg', 0, NULL, '2026-08-07 13:37:00', '2026-08-07 13:37:00'),
-(39, 34, '/storage/uploads/products/FeSkSQDFtCoYqVwN2Eutek7PXLJ0WszBl25uu3w9.jpg', 0, NULL, '2026-08-07 13:37:00', '2026-08-07 13:37:00');
+(39, 34, '/storage/uploads/products/FeSkSQDFtCoYqVwN2Eutek7PXLJ0WszBl25uu3w9.jpg', 0, NULL, '2026-08-07 13:37:00', '2026-08-07 13:37:00'),
+(40, 37, '/storage/uploads/products/mZx74tAWeQN0lh8qRlBpnxKzXRVOMUxxOLhIT9AW.png', 1, NULL, '2026-08-15 11:26:48', '2026-08-15 11:26:48'),
+(41, 37, '/storage/uploads/products/cejxGiCW3SLH1AH3PchkQq9e0KG2tIHg7MhFitqt.png', 0, NULL, '2026-08-15 11:26:48', '2026-08-15 11:26:48');
 
 -- --------------------------------------------------------
 
@@ -757,7 +859,8 @@ CREATE TABLE `reviews` (
 --
 
 INSERT INTO `reviews` (`id`, `user_id`, `product_id`, `rating`, `comment`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 14, 28, 3, 'AAAAAAdsvsdv', '2026-08-09 10:53:08', '2026-08-09 11:03:19', NULL);
+(1, 14, 28, 3, 'AAAAAAdsvsdv', '2026-08-09 10:53:08', '2026-08-09 11:03:19', NULL),
+(2, 14, 34, 4, 'AAA', '2026-08-14 00:30:58', '2026-08-14 00:30:58', NULL);
 
 -- --------------------------------------------------------
 
@@ -845,7 +948,7 @@ CREATE TABLE `transactions` (
   `transaction_reference` varchar(150) NOT NULL,
   `amount` decimal(10,2) NOT NULL,
   `currency` varchar(10) NOT NULL,
-  `status` enum('pending','success','failed','refunded') NOT NULL,
+  `status` enum('pending','success','failed','refunded','cancelled') NOT NULL DEFAULT 'pending',
   `remarks` text DEFAULT NULL,
   `processed_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `created_at` timestamp NULL DEFAULT NULL,
@@ -860,7 +963,25 @@ CREATE TABLE `transactions` (
 INSERT INTO `transactions` (`id`, `user_id`, `order_id`, `transaction_type`, `method`, `transaction_reference`, `amount`, `currency`, `status`, `remarks`, `processed_at`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (6, 14, 17, 'debit', 'COD', 'TRX-7249BEAD', 436732.37, 'BDT', 'pending', 'Order #17 payment via COD [N/A]', '2026-08-09 10:07:08', '2026-08-09 10:07:08', '2026-08-09 10:07:08', NULL),
 (7, 14, 18, 'debit', 'COD', 'TRX-C6DAA157', 1602.29, 'BDT', 'pending', 'Order #18 payment via COD [N/A]', '2026-08-09 10:24:43', '2026-08-09 10:24:43', '2026-08-09 10:24:43', NULL),
-(8, 14, 19, 'debit', 'COD', 'TRX-2BBE1470', 777.62, 'BDT', 'pending', 'Order #19 payment via COD [N/A]', '2026-08-09 10:42:03', '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL);
+(8, 14, 19, 'debit', 'COD', 'TRX-2BBE1470', 777.62, 'BDT', 'pending', 'Order #19 payment via COD [N/A]', '2026-08-09 10:42:03', '2026-08-09 10:42:03', '2026-08-09 10:42:03', NULL),
+(9, 14, 20, 'debit', 'COD', 'TRX-84D79D87', 8877.65, 'BDT', 'pending', 'Order #20 payment via COD [N/A]', '2026-08-13 08:43:25', '2026-08-13 08:43:25', '2026-08-13 08:43:25', NULL),
+(10, 14, 21, 'debit', 'COD', 'TRX-F98D5D6E', 29005.00, 'BDT', 'cancelled', 'Order #21 payment via COD [N/A]', '2026-08-13 15:45:06', '2026-08-13 09:05:54', '2026-08-13 09:45:06', NULL),
+(11, 14, 22, 'debit', 'COD', 'TRX-6E970D22', 15896.00, 'BDT', 'cancelled', 'Order #22 payment via COD [N/A]', '2026-08-13 15:45:02', '2026-08-13 09:07:48', '2026-08-13 09:45:02', NULL),
+(12, 14, 23, 'debit', 'COD', 'TRX-515AAAC0', 382.00, 'BDT', 'cancelled', 'Order #23 payment via COD [N/A]', '2026-08-13 15:44:58', '2026-08-13 09:24:09', '2026-08-13 09:44:58', NULL),
+(13, 14, 24, 'debit', 'COD', 'TRX-4B90D0D7', 382.00, 'BDT', 'cancelled', 'Order #24 payment via COD [N/A]', '2026-08-13 15:44:54', '2026-08-13 09:24:21', '2026-08-13 09:44:54', NULL),
+(14, 14, 25, 'debit', 'COD', 'TRX-6B0C572C', 382.00, 'BDT', 'cancelled', 'Order #25 payment via COD [N/A]', '2026-08-13 15:31:07', '2026-08-13 09:27:34', '2026-08-13 09:31:07', NULL),
+(15, 14, 26, 'debit', 'COD', 'TRX-7CD0925C', 3330.00, 'BDT', 'pending', 'Order #26 payment via COD [N/A]', '2026-08-13 09:45:37', '2026-08-13 09:45:37', '2026-08-13 09:45:37', NULL),
+(16, 14, 27, 'debit', 'COD', 'TRX-4EF313BC', 3330.00, 'BDT', 'cancelled', 'Order #27 payment via COD [N/A]', '2026-08-15 18:34:32', '2026-08-13 10:04:10', '2026-08-15 12:34:32', NULL),
+(17, 14, 28, 'debit', 'COD', 'TRX-EFA05FF3', 2057.00, 'BDT', 'pending', 'Order #28 payment via COD [N/A]', '2026-08-13 10:04:21', '2026-08-13 10:04:21', '2026-08-13 10:04:21', NULL),
+(18, 14, 29, 'debit', 'COD', 'TRX-911DADB7', 1009484.18, 'BDT', 'cancelled', 'Order #29 payment via COD [N/A]', '2026-08-13 17:57:07', '2026-08-13 11:30:12', '2026-08-13 11:57:07', NULL),
+(19, 14, 30, 'debit', 'COD', 'TRX-CD32A7B5', 189107.00, 'BDT', 'pending', 'Order #30 payment via COD [N/A]', '2026-08-13 11:50:48', '2026-08-13 11:50:48', '2026-08-13 11:50:48', NULL),
+(20, 14, 31, 'debit', 'COD', 'TRX-CC5DB01D', 189107.00, 'BDT', 'pending', 'Order #31 payment via COD [N/A]', '2026-08-13 11:55:50', '2026-08-13 11:55:50', '2026-08-13 11:55:50', NULL),
+(21, 14, 32, 'debit', 'COD', 'TRX-111CEC86', 189107.00, 'BDT', 'pending', 'Order #32 payment via COD [N/A]', '2026-08-13 11:56:26', '2026-08-13 11:56:26', '2026-08-13 11:56:26', NULL),
+(22, 16, 33, 'debit', 'COD', 'TRX-2EAF3848', 26080.00, 'BDT', 'pending', 'Order #33 payment via COD [N/A]', '2026-08-14 03:57:56', '2026-08-14 03:57:56', '2026-08-14 03:57:56', NULL),
+(23, 16, 34, 'debit', 'COD', 'TRX-DD99F11F', 2588288.00, 'BDT', 'cancelled', 'Order #34 payment via COD [N/A]', '2026-08-14 10:21:02', '2026-08-14 04:20:31', '2026-08-14 04:21:02', NULL),
+(24, 16, 35, 'debit', 'COD', 'TRX-4393B109', 215764.00, 'BDT', 'pending', 'Order #35 payment via COD [N/A]', '2026-08-14 04:21:20', '2026-08-14 04:21:20', '2026-08-14 04:21:20', NULL),
+(25, 16, 36, 'debit', 'COD', 'TRX-E89C90C7', 2127.00, 'BDT', 'pending', 'Order #36 payment via COD [N/A]', '2026-08-15 09:03:42', '2026-08-15 09:03:42', '2026-08-15 09:03:42', NULL),
+(26, 14, 37, 'debit', 'COD', 'TRX-273206CB', 3080.00, 'BDT', 'pending', 'Order #37 payment via COD [N/A]', '2026-08-15 14:11:13', '2026-08-15 14:11:13', '2026-08-15 14:11:13', NULL);
 
 -- --------------------------------------------------------
 
@@ -890,7 +1011,9 @@ INSERT INTO `users` (`id`, `name`, `email`, `phone`, `address`, `role`, `email_v
 (12, 'Admin User', 'admin@gmail.com', NULL, NULL, 'admin', NULL, '$2y$12$FpsJinxWbs79G2qrA.asjeRbRBSsD.xBXgd9VzqvHtDgzA/bmxB9C', NULL, '2026-08-09 08:01:39', '2026-08-09 08:01:39'),
 (13, 'Customer User', 'customer@gmail.com', NULL, NULL, 'customer', NULL, '$2y$12$N5ghuNrhhWIMBtGAj2DrgOTL7Ho.VsPX23DgQb7rFB31gqZETK5Tq', NULL, '2026-08-09 08:01:39', '2026-08-09 08:01:39'),
 (14, 'A Customer', 'A@g.com', '345634645645', 'sdvsvvverdv', 'customer', NULL, '$2y$12$anMF4ZqYRKpxtFz0lw.Zruw0pdjvewgaSUd3a6Kij9Zqh.oktv3ky', NULL, '2026-08-09 08:11:43', '2026-08-09 10:07:08'),
-(15, 'Test User', 'testuser@gmail.com', '01711223344', NULL, 'customer', NULL, '$2y$12$zzk8IvHkcd4lyhuxv28q3uox7FRmZE7/WmMlyU0sWAqkVdFQPyXRy', NULL, '2026-08-11 03:04:37', '2026-08-11 03:04:37');
+(15, 'Test User', 'testuser@gmail.com', '01711223344', NULL, 'customer', NULL, '$2y$12$zzk8IvHkcd4lyhuxv28q3uox7FRmZE7/WmMlyU0sWAqkVdFQPyXRy', NULL, '2026-08-11 03:04:37', '2026-08-11 03:04:37'),
+(16, 'B Customer', 'B@g.com', '12342142343', 'BBBBBBBB', 'customer', NULL, '$2y$12$3j1ldrl/vj8GCVqr7yUxUOAZ14bBCSsoB5ys9j.q28Y0rARDGJnmO', NULL, '2026-08-14 03:34:14', '2026-08-14 03:57:56'),
+(17, 'C Customer', 'C@g.com', '23423534', NULL, 'customer', NULL, '$2y$12$RklKaoEMTsXP9tKxfp5VkeRRImTGmyADI5jac7tjMZP/VBzuD//Z6', NULL, '2026-08-15 09:14:58', '2026-08-15 09:14:58');
 
 -- --------------------------------------------------------
 
@@ -1161,31 +1284,31 @@ ALTER TABLE `brands`
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `checkouts`
 --
 ALTER TABLE `checkouts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `coupons`
 --
 ALTER TABLE `coupons`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `coupon_usages`
 --
 ALTER TABLE `coupon_usages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `discounts`
 --
 ALTER TABLE `discounts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -1209,7 +1332,7 @@ ALTER TABLE `jobs`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT for table `notifications`
@@ -1221,49 +1344,49 @@ ALTER TABLE `notifications`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `order_shippings`
 --
 ALTER TABLE `order_shippings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `product_chats`
 --
 ALTER TABLE `product_chats`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `product_images`
 --
 ALTER TABLE `product_images`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- AUTO_INCREMENT for table `product_variants`
@@ -1275,7 +1398,7 @@ ALTER TABLE `product_variants`
 -- AUTO_INCREMENT for table `reviews`
 --
 ALTER TABLE `reviews`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `shippings`
@@ -1299,13 +1422,13 @@ ALTER TABLE `sizes`
 -- AUTO_INCREMENT for table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `wishlists`
